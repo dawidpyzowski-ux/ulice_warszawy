@@ -1171,20 +1171,29 @@ async function init() {
   loadState();
   $("brandMark").innerHTML = syrenkaSvg("happy");
   bindEvents();
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").catch(() => { /* gra działa też bez SW */ });
   }
   try {
-    const resp = await fetch("data/streets.json");
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    DATA = await resp.json();
+    /* Dane są dołączone jako skrypt (data/streets.js), więc gra działa
+       też po otwarciu z pliku i w podglądach blokujących fetch.
+       Fetch JSON-a zostaje tylko jako awaryjny fallback. */
+    if (typeof window !== "undefined" && window.STREETS_DATA) {
+      DATA = window.STREETS_DATA;
+    } else {
+      const resp = await fetch("data/streets.json");
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      DATA = await resp.json();
+    }
+    if (!DATA || !Array.isArray(DATA.streets) || !DATA.streets.length) {
+      throw new Error("Puste dane ulic");
+    }
   } catch (e) {
     $("loading").classList.add("hidden");
     const err = $("loadError");
     err.classList.remove("hidden");
-    err.textContent = "Nie udało się wczytać danych ulic. Sprawdź połączenie z internetem " +
-      "i odśwież stronę. (Przy pierwszym uruchomieniu gra potrzebuje internetu; " +
-      "potem dane są zapisane na telefonie.)";
+    err.textContent = "Nie udało się wczytać danych ulic. Upewnij się, że wgrane są " +
+      "wszystkie pliki gry, w tym folder data, i odśwież stronę.";
     return;
   }
   $("loading").classList.add("hidden");

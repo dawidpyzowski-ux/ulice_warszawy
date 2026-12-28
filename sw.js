@@ -5,13 +5,14 @@
    rysowane są lokalnie z danych gry.
    Ścieżki są względne, więc gra działa w podkatalogu GitHub Pages. */
 
-const CACHE_NAME = "ulice-warszawy-v1";
+const CACHE_NAME = "ulice-warszawy-v2";
 const APP_SHELL = [
   ".",
   "index.html",
   "style.css",
   "app.js",
   "manifest.webmanifest",
+  "data/streets.js",
   "data/streets.json",
   "vendor/leaflet.css",
   "vendor/leaflet.js",
