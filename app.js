@@ -594,10 +594,14 @@ function ensureMap() {
   map.attributionControl.setPrefix(false);
   // Podkład BEZ etykiet ulic — nazwy sąsiednich ulic rysujemy sami,
   // pomijając pytaną ulicę i opcje odpowiedzi, żeby mapa nie zdradzała wyniku.
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd",
+  // Esri World Light Gray Base nie wymaga klucza API (CARTO od 2026 r.
+  // pokazuje bez klucza kafelki „API KEY REQUIRED”). Uwaga: Esri używa
+  // kolejności {z}/{y}/{x} i natywnych kafelków tylko do zooma 16.
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
+    maxNativeZoom: 16,
+    className: "basemap-tiles",
   }).addTo(map);
   map.setView([52.24, 20.99], 12);
   return map;

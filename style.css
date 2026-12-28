@@ -202,6 +202,9 @@ a { color: var(--blue-dark); }
   box-shadow: var(--shadow); z-index: 0; background: #eef3ea;
 }
 .leaflet-container { font-family: inherit; }
+/* Podkład Esri jest celowo jasnoszary; lekkie nasycenie wydobywa
+   zieleń parków i błękit wody, żeby mapa nie wyglądała na wyszarzoną. */
+.basemap-tiles { filter: saturate(2.2) contrast(1.04); }
 .street-label {
   background: transparent; border: none; box-shadow: none; pointer-events: none;
 }

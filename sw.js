@@ -1,11 +1,11 @@
 /* Service worker gry „Ulice Warszawy”.
    Cache'uje powłokę aplikacji i dane ulic, żeby gra działała offline
-   po pierwszym wczytaniu. Kafelki mapy (CARTO) celowo NIE są
+   po pierwszym wczytaniu. Kafelki mapy (Esri) celowo NIE są
    cache'owane — mapa wymaga internetu, a linie ulic i etykiety
    rysowane są lokalnie z danych gry.
    Ścieżki są względne, więc gra działa w podkatalogu GitHub Pages. */
 
-const CACHE_NAME = "ulice-warszawy-v2";
+const CACHE_NAME = "ulice-warszawy-v3";
 const APP_SHELL = [
   ".",
   "index.html",

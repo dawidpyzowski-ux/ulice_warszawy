@@ -98,8 +98,11 @@ nie było treningu. Trzeba jednak wiedzieć:
   [OpenStreetMap](https://www.openstreetmap.org/copyright), licencja
   [ODbL](https://opendatacommons.org/licenses/odbl/). Dane pobrane przez
   Overpass API i Nominatim skryptem `tools/generate_data.py`.
-- **Podkład mapy:** © OpenStreetMap, © [CARTO](https://carto.com/attributions)
-  (styl bez etykiet ulic — nazwy sąsiednich ulic rysuje sama gra).
+- **Podkład mapy:** Powered by [Esri](https://www.esri.com) — Esri World
+  Light Gray Base (Esri, HERE, Garmin, © autorzy OpenStreetMap). Styl bez
+  etykiet ulic i bez klucza API — nazwy sąsiednich ulic rysuje sama gra.
+  (Wcześniejszy podkład CARTO od 2026 r. wymaga klucza i bez niego pokazuje
+  kafelki „API KEY REQUIRED”.)
 - **Biblioteka map:** [Leaflet](https://leafletjs.com) 1.9.4, licencja
   BSD-2-Clause (`vendor/LEAFLET-LICENSE.txt`).
 - **Syrenka i ikony:** własna, prosta grafika przygotowana dla tej gry
@@ -125,7 +128,7 @@ Liczby ulic: Bielany 20/28/191, Żoliborz 20/28/80, Wola 20/31/164,
 ### Odświeżenie danych ulic
 
 ```bash
-python3 tools/generate_data.py   # pobiera dane z OSM i zapisuje data/streets.json
+python3 tools/generate_data.py   # pobiera dane z OSM i zapisuje data/streets.json oraz data/streets.js
 python3 tools/make_icons.py      # regeneruje ikony (wymaga Pillow)
 ```
 
@@ -140,7 +143,8 @@ style.css               stylistyka (jasna, kolorowa, duże przyciski)
 app.js                  logika gry, mapa, powtórki, odznaki, Syrenka (SVG)
 manifest.webmanifest    manifest PWA (instalacja na ekranie początkowym)
 sw.js                   service worker (offline: gra i dane)
-data/streets.json       ulice 4 dzielnic z geometriami (z OpenStreetMap)
+data/streets.js         ulice 4 dzielnic z geometriami (z OpenStreetMap), wczytywane przez grę
+data/streets.json       ta sama treść w formacie JSON (do wglądu i jako fallback)
 icons/                  ikony PWA z Syrenką (192, 512, maskable, 180)
 vendor/                 Leaflet 1.9.4 + licencja
 tools/generate_data.py  generator danych ulic z OpenStreetMap
