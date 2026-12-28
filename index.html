@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ulice Warszawy — gra</title>
+<meta name="description" content="Mini gra, która bawiąc uczy ulic Warszawy: Bielany, Żoliborz, Wola i Śródmieście.">
+<meta name="theme-color" content="#58cc02">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ulice Wawy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" id="brandMark" aria-hidden="true"></span>
+    <span class="brand-name">Ulice Warszawy</span>
+  </div>
+  <div class="top-stats" aria-label="Twoje statystyki">
+    <span class="chip chip-streak" title="Seria dni nauki"><span aria-hidden="true">🔥</span> <b id="statStreak">0</b></span>
+    <span class="chip chip-xp" title="Punkty XP"><span aria-hidden="true">⭐</span> <b id="statXp">0</b></span>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- ============ EKRAN GŁÓWNY ============ -->
+  <section id="homeView" class="view">
+    <div class="hero card">
+      <div class="mascot-wrap" id="heroMascot" aria-hidden="true"></div>
+      <div class="hero-text">
+        <div class="bubble" id="heroBubble">Cześć! Jestem Syrenka. Nauczmy się dziś kilku warszawskich ulic!</div>
+        <div class="daily-goal">
+          <div class="daily-goal-head">
+            <span>Cel dzienny</span>
+            <b id="dailyGoalText">0/10 pytań</b>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Cel dzienny" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="dailyGoalBarWrap">
+            <div class="progress-fill" id="dailyGoalBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reminder-banner card hidden" id="reminderBanner" role="status"></div>
+
+    <h2 class="section-title">Wybierz dzielnicę</h2>
+    <p class="section-sub">Polecana kolejność: Bielany → Żoliborz → Wola → Śródmieście. Wszystkie dzielnice są dostępne od razu.</p>
+    <div class="district-grid" id="districtGrid"></div>
+
+    <div class="card level-card" id="levelCard">
+      <h3 id="levelTitle">Poziom</h3>
+      <p class="level-desc" id="levelDesc"></p>
+      <div class="level-buttons" id="levelButtons" role="group" aria-label="Klasa ulic"></div>
+      <button class="btn btn-primary btn-big" id="startBtn" type="button">▶ Zacznij sesję (10 pytań)</button>
+      <p class="hint-text">Sesja to 10 pytań: na zmianę zgadujesz nazwę podświetlonej ulicy i wskazujesz ulicę na mapie. Wynik co najmniej 8/10 odblokowuje kolejną klasę w dzielnicy.</p>
+    </div>
+
+    <h2 class="section-title">Twoje postępy</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <h2 class="section-title">Odznaki</h2>
+    <div class="badges" id="badges"></div>
+
+    <h2 class="section-title">Ustawienia i instalacja</h2>
+    <div class="card settings">
+      <label class="setting-row">
+        <span>🔔 Przypomnienie w grze o godzinie</span>
+        <input type="time" id="reminderTime" value="19:00">
+      </label>
+      <label class="setting-row">
+        <span>Pokaż baner, gdy nie było dziś treningu</span>
+        <input type="checkbox" id="reminderEnabled" checked>
+      </label>
+      <p class="hint-text">Powiadomienia push przy zamkniętej grze nie działają z samego GitHub Pages — wymagają małego serwera. Gra jest na to przygotowana, a na razie przypomina banerem po otwarciu. Możesz też włączyć powiadomienie systemowe, które pokaże się tylko, gdy gra jest otwarta:</p>
+      <button class="btn btn-secondary" id="notifyBtn" type="button">Włącz powiadomienie w otwartej grze</button>
+      <p class="hint-text" id="notifyStatus"></p>
+      <hr>
+      <h3>📱 Dodaj grę na ekran początkowy iPhone'a</h3>
+      <ol class="install-steps">
+        <li>Otwórz link do gry w <b>Safari</b>.</li>
+        <li>Stuknij <b>Udostępnij</b> (kwadrat ze strzałką).</li>
+        <li>Wybierz <b>Dodaj do ekranu początkowego</b>.</li>
+      </ol>
+      <button class="btn btn-secondary hidden" id="installBtn" type="button">Zainstaluj grę</button>
+      <hr>
+      <button class="btn btn-danger-ghost" id="resetBtn" type="button">Zresetuj postępy na tym telefonie</button>
+      <p class="hint-text">Postępy zapisują się tylko na tym urządzeniu (localStorage), bez kont. Każda osoba gra osobno na swoim telefonie.</p>
+    </div>
+
+    <footer class="footer">
+      <p>Dane ulic: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licencja ODbL). Mapa: © OpenStreetMap, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Biblioteka map: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>.</p>
+      <p id="dataInfo"></p>
+    </footer>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quizView" class="view hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" id="quitBtn" type="button" aria-label="Zakończ sesję">✕</button>
+      <div class="progress-track quiz-progress" role="progressbar" aria-label="Postęp sesji" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="quizProgressWrap">
+        <div class="progress-fill" id="quizProgress"></div>
+      </div>
+      <span class="chip chip-combo" id="comboChip" title="Seria dobrych odpowiedzi">🔥 <b id="comboVal">0</b></span>
+    </div>
+
+    <div class="prompt-row">
+      <div class="mascot-small" id="quizMascot" aria-hidden="true"></div>
+      <div>
+        <div class="prompt-meta" id="promptMeta"></div>
+        <h2 class="prompt" id="promptText"></h2>
+        <div class="bubble bubble-small hidden" id="quizBubble"></div>
+      </div>
+    </div>
+
+    <div id="map" aria-label="Mapa Warszawy"></div>
+
+    <div class="quiz-actions">
+      <button class="btn btn-hint" id="hintBtn" type="button">💡 Podpowiedź</button>
+      <span class="xp-note" id="xpNote">Dobra odpowiedź: 10 XP</span>
+    </div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback hidden" id="feedback" aria-live="polite">
+      <div class="feedback-text">
+        <b id="feedbackTitle"></b>
+        <span id="feedbackDetail"></span>
+      </div>
+      <button class="btn btn-primary" id="nextBtn" type="button">Dalej →</button>
+    </div>
+  </section>
+
+  <!-- ============ PODSUMOWANIE ============ -->
+  <section id="summaryView" class="view hidden">
+    <div class="card summary-card">
+      <div class="mascot-wrap summary-mascot" id="summaryMascot" aria-hidden="true"></div>
+      <h2 id="summaryTitle">Sesja ukończona!</h2>
+      <p class="summary-sub" id="summarySub"></p>
+      <div class="summary-stats" id="summaryStats"></div>
+      <div class="summary-badges" id="summaryBadges"></div>
+      <div class="summary-buttons">
+        <button class="btn btn-primary btn-big" id="nextLevelBtn" type="button">Następny poziom →</button>
+        <button class="btn btn-secondary btn-big" id="againBtn" type="button">Jeszcze raz ten poziom</button>
+        <button class="btn btn-ghost btn-big" id="homeBtn" type="button">Strona główna</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="loading card" id="loading">Ładuję ulice Warszawy… 🗺️</div>
+  <div class="loading card hidden" id="loadError"></div>
+</main>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
